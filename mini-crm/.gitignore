@@ -1,0 +1,9 @@
+# Real lead data (names, emails, phone numbers) — keep it off GitHub
+leads.db
+leads.db-journal
+
+# Python's temporary files
+__pycache__/
+
+# Log of every tool Claude uses (can include lead details)
+tool-log.txt
