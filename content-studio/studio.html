@@ -1,0 +1,1411 @@
+<title>Crumb &amp; Co Content Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: source panel, then the three writer cards side by side (stacking on phones), then past runs and a short "how it works". */
+:root {
+  --bg: #f3f2ef;
+  --surface: #fffefc;
+  --fg: #221c18;
+  --muted: #6b625b;
+  --line: #ddd7d0;
+  --accent: #7a4a1d;
+  --accent-fg: #ffffff;
+  --chip: #efebe6;
+  --cookie: #d39a5c; --cookie-chip: #5a3416;
+  --ok: #2e7d4f; --ok-bg: #e6f3eb;
+  --warn: #9a5700; --warn-bg: #fbefdc;
+  --bad: #b3261e; --bad-bg: #fbe7e5;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15120f; --surface: #1e1a16; --fg: #efe9e3; --muted: #a69c93; --line: #3a332d;
+    --accent: #e0a96d; --accent-fg: #1b130b; --chip: #2a241f; --cookie: #c08548; --cookie-chip: #2b190b;
+    --ok: #6fd39a; --ok-bg: #173323; --warn: #f0b45a; --warn-bg: #3a2a10; --bad: #ff8a80; --bad-bg: #3d1714;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15120f; --surface: #1e1a16; --fg: #efe9e3; --muted: #a69c93; --line: #3a332d;
+  --accent: #e0a96d; --accent-fg: #1b130b; --chip: #2a241f; --cookie: #c08548; --cookie-chip: #2b190b;
+  --ok: #6fd39a; --ok-bg: #173323; --warn: #f0b45a; --warn-bg: #3a2a10; --bad: #ff8a80; --bad-bg: #3d1714;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 36px 64px;
+  display: grid; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+header { display: grid; gap: 8px; max-width: 72ch; }
+.lede { color: var(--muted); font-size: 1.02rem; }
+.meta { color: var(--muted); font-size: 0.85rem; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+label.h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+textarea {
+  width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.6;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+}
+textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button {
+  font: 600 0.92rem var(--font-body); border-radius: 999px; padding: 9px 18px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+}
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.ghost { background: transparent; }
+button.small { padding: 5px 12px; font-size: 0.82rem; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.notice { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; }
+
+.facts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; }
+.facts .lbl { color: var(--muted); margin-right: 2px; }
+.fchip { font-family: var(--font-mono); font-size: 0.78rem; background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+.fchip i { font-style: normal; color: var(--muted); font-family: var(--font-body); margin-left: 5px; }
+
+.drafts { display: grid; gap: 14px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.bar .spacer { flex: 1; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-titles { display: grid; gap: 2px; min-width: 0; }
+.pill { font-size: 0.78rem; font-weight: 600; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line); background: var(--chip); color: var(--muted); text-align: right; }
+.pill.busy { color: var(--accent); border-color: var(--accent); }
+.pill.busy::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; animation: pulse 1.2s ease-in-out infinite; }
+.pill.ready { color: var(--accent); border-color: var(--accent); background: var(--surface); }
+.pill.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); border-color: var(--bad); }
+@keyframes pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .pill.busy::before { animation: none; } }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { font: 500 0.8rem var(--font-mono); padding: 3px 10px; border-radius: 6px; background: var(--chip); border: 1px solid var(--line); color: var(--fg); }
+.tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+.tab .sc { color: var(--muted); margin-left: 4px; }
+.tab .fin { color: var(--ok); margin-left: 4px; font-family: var(--font-body); font-weight: 600; }
+
+.draft { border-top: 1px solid var(--line); padding-top: 12px; overflow-wrap: anywhere; display: grid; gap: 10px; font-size: 0.95rem; }
+.draft h3, .draft h4, .draft h5, .draft h6 { font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
+.draft ul, .draft ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.draft blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); display: grid; gap: 6px; }
+.draft hr { border: 0; border-top: 1px dashed var(--line); width: 100%; margin: 4px 0; }
+.draft code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 4px; border-radius: 4px; }
+.placeholder { color: var(--muted); font-style: italic; }
+
+.card-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.reviews { display: grid; gap: 8px; }
+details.review, details.facts-check { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); }
+details.review summary, details.facts-check summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+details.review summary .score { font-family: var(--font-mono); }
+details.review .rv { display: grid; gap: 8px; margin-top: 8px; font-size: 0.88rem; }
+details.review h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; font-family: var(--font-body); }
+details.review ul, details.review ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+.fx { font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 0 8px; background: var(--chip); color: var(--muted); }
+.fx.warn { background: var(--warn-bg); color: var(--warn); }
+.fx.bad { background: var(--bad-bg); color: var(--bad); }
+.fact-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 7px; font-size: 0.86rem; }
+.fact-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; }
+.ftag { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; border-radius: 4px; padding: 1px 6px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.ftag.ok { color: var(--ok); background: var(--ok-bg); }
+.ftag.warn { color: var(--warn); background: var(--warn-bg); }
+.ftag.bad { color: var(--bad); background: var(--bad-bg); }
+.fval { font-family: var(--font-mono); font-size: 0.82rem; }
+.fval i { font-style: normal; color: var(--muted); font-family: var(--font-body); margin-left: 4px; }
+.fctx { grid-column: 2; color: var(--muted); font-size: 0.8rem; }
+.fnote { color: var(--muted); font-size: 0.78rem; margin-top: 8px; }
+
+.notes { display: grid; gap: 8px; border: 1px dashed var(--warn); border-radius: 10px; padding: 12px; background: var(--warn-bg); }
+.notes label { font-weight: 600; font-size: 0.88rem; color: var(--fg); }
+.notes textarea { min-height: 84px; font-family: var(--font-body); font-size: 0.9rem; background: var(--surface); }
+.notes .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.notes .hint { font-size: 0.8rem; color: var(--muted); }
+
+.hlist { display: grid; gap: 6px; }
+.hrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.hrow.current { border-color: var(--accent); }
+.hinfo { display: grid; min-width: 0; }
+.htitle { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.how { display: grid; gap: 10px; max-width: 72ch; }
+.how ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--muted); }
+.how code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; color: var(--fg); }
+
+/* ---------- Motion ---------- */
+@keyframes rise-in { from { transform: translateY(10px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0.2; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { to { visibility: hidden; } }
+@keyframes breathe { 50% { opacity: 0.45; } }
+@keyframes sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 7px transparent; } }
+@keyframes glow { 0% { box-shadow: 0 0 0 0 var(--ok); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@keyframes roll-in { from { transform: translateX(-14px) rotate(-120deg); } to { transform: none; } }
+@keyframes bounce { 0%, 100% { transform: none; } 30% { transform: translateY(-8px) rotate(-10deg); } 60% { transform: translateY(0) rotate(6deg); } }
+@keyframes crumb { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), 30px) scale(0.6); } }
+
+.wrap > * { animation: rise-in 0.5s ease both; }
+.wrap > :nth-child(2) { animation-delay: 0.06s; }
+.wrap > :nth-child(3) { animation-delay: 0.12s; }
+.wrap > :nth-child(4) { animation-delay: 0.18s; }
+.wrap > :nth-child(5) { animation-delay: 0.24s; }
+
+/* Header cookie: rolls in, spins while the studio works, bounces when all 3 are final */
+.brand { display: flex; align-items: center; gap: 14px; position: relative; }
+.cookie { width: 48px; height: 48px; flex: none; animation: roll-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ck-body { fill: var(--cookie); }
+.ck-chip { fill: var(--cookie-chip); }
+.ck-bite { fill: var(--bg); }
+.studio-running .cookie { animation: spin 3s linear infinite; }
+.celebrate .cookie { animation: bounce 0.7s ease; }
+.crumbs { position: absolute; left: 20px; top: 40px; width: 10px; height: 10px; pointer-events: none; }
+.crumbs i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--cookie); opacity: 0; }
+.celebrate .crumbs i { animation: crumb 1s ease-out forwards; }
+.crumbs i:nth-child(1) { --x: -18px; animation-delay: 0.05s; }
+.crumbs i:nth-child(2) { --x: -6px; animation-delay: 0.1s; }
+.crumbs i:nth-child(3) { --x: 8px; }
+.crumbs i:nth-child(4) { --x: 18px; animation-delay: 0.15s; }
+.crumbs i:nth-child(5) { --x: 2px; animation-delay: 0.2s; }
+
+/* Buttons */
+button { transition: transform 0.15s ease, background-color 0.2s, border-color 0.2s, box-shadow 0.2s; }
+button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 2px 8px color-mix(in srgb, var(--fg) 14%, transparent); }
+button:not(:disabled):active { transform: scale(0.97); box-shadow: none; }
+button.is-running { opacity: 0.9; }
+button.is-running::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -0.1em; animation: spin 0.8s linear infinite; }
+
+/* Cards: a sweep along the top while working, colored edges by state, a glow when approved */
+.card { position: relative; overflow: hidden; transition: border-color 0.3s ease, box-shadow 0.4s ease; }
+.card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; opacity: 0; transition: opacity 0.3s;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat; background-size: 40% 100%;
+}
+.card.is-busy { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.card.is-busy::before { opacity: 1; animation: sweep 1.4s ease-in-out infinite; }
+.card.is-ready { border-color: var(--accent); }
+.card.is-stuck { border-color: var(--warn); }
+.card.is-final { border-color: var(--ok); animation: glow 0.9s ease-out; }
+
+/* Writer → Editor → You */
+.steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); flex-wrap: wrap; }
+.steps li { display: flex; align-items: center; gap: 6px; transition: color 0.3s; }
+.steps li + li::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--line); transition: background 0.3s; }
+.steps li.done + li::before { background: var(--ok); }
+.steps .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); transition: background 0.3s, border-color 0.3s; }
+.steps li.done { color: var(--fg); }
+.steps li.done .dot { background: var(--ok); border-color: var(--ok); }
+.steps li.active { color: var(--accent); font-weight: 600; }
+.steps li.active .dot { background: var(--accent); border-color: var(--accent); animation: ping 1.4s ease-out infinite; }
+.steps li.active.warn { color: var(--warn); }
+.steps li.active.warn .dot { background: var(--warn); border-color: var(--warn); animation: none; }
+
+/* Drafts, scores, reviews, messages */
+.draft.fresh { animation: rise-in 0.35s ease both; }
+.draft.streaming > :last-child::after { content: ""; display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -0.15em; background: var(--accent); border-radius: 1px; animation: blink 1s steps(2, start) infinite; }
+.placeholder.thinking { animation: breathe 1.6s ease-in-out infinite; }
+.pill.swap { animation: pop 0.35s ease; }
+.tab.tab-new { animation: pop 0.35s ease; }
+.tab .sc.pop { display: inline-block; animation: pop 0.45s ease; }
+details.review.enter { animation: rise-in 0.4s ease both; }
+details[open] > :not(summary) { animation: fade-in 0.25s ease; }
+.flash { animation: fade-in 0.4s ease; }
+.fchip.new { animation: pop 0.35s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
+.hrow { transition: border-color 0.2s; }
+.hrow:hover { border-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="cookie" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="ck-body" cx="24" cy="24" r="20"/>
+        <circle class="ck-bite" cx="42" cy="8" r="8"/>
+        <circle class="ck-chip" cx="16" cy="18" r="3"/>
+        <circle class="ck-chip" cx="27" cy="16" r="2.4"/>
+        <circle class="ck-chip" cx="31" cy="29" r="3.2"/>
+        <circle class="ck-chip" cx="18" cy="31" r="2.6"/>
+        <circle class="ck-chip" cx="24" cy="24" r="1.8"/>
+      </svg>
+      <span class="crumbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <h1>Crumb &amp; Co Content Studio</h1>
+    </div>
+    <p class="lede">Paste a blog post and run the studio. Three writers turn it into a LinkedIn post, a newsletter and short social posts. The editor scores each draft and sends weak ones back. Nothing is final until you approve it.</p>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head">
+      <label class="h2" for="source">Source post</label>
+      <span id="src-count" class="meta"></span>
+    </div>
+    <textarea id="source" spellcheck="true" placeholder="Paste your blog post here. Markdown is fine."></textarea>
+    <div id="src-facts" class="facts"></div>
+    <div class="actions">
+      <button id="run" class="primary" disabled>Run the studio</button>
+      <button id="stop" hidden>Stop</button>
+      <button id="reset-src" class="ghost">Load input.md</button>
+      <span id="run-status" class="meta" role="status">Getting the team ready…</span>
+    </div>
+    <p id="notice" class="notice" hidden></p>
+  </section>
+
+  <section class="drafts" aria-labelledby="drafts-h">
+    <div class="bar">
+      <h2 id="drafts-h">Drafts</h2>
+      <span id="cards-summary" class="meta" role="status"></span>
+      <span class="spacer"></span>
+      <span id="dl-msg" class="meta" role="status"></span>
+      <button id="download" class="small" disabled hidden>Download approved drafts</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="hist-h">
+    <div class="panel-head">
+      <h2 id="hist-h">Past runs</h2>
+      <span class="meta">The last 10 runs are kept</span>
+    </div>
+    <p id="history-msg" class="meta" hidden></p>
+    <div id="history-list" class="hlist"></div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ul>
+      <li>The three writers start at the same time. Each follows its instruction file from <code>content-studio/.claude/agents/</code> and the brand voice skill, as they were when this page was last published.</li>
+      <li>The editor scores each draft from 1 to 5. Scores are always rounded down, so a 3.5 counts as 3. A 4 or 5 passes. Anything lower goes back to the same writer with the editor's notes, for up to 3 rounds.</li>
+      <li>A passing score doesn't make a draft final. Read it and press Approve. Copy and download only use the versions you approved.</li>
+      <li>If a draft still hasn't passed after 3 rounds, its card says "Needs you". Type your decision or notes for the writer and send them for another round, or fix the post at the top and run just that card again.</li>
+      <li>The facts check lists every price, date, day, time and number in your post, then shows which ones each draft kept, left out or changed. A short post can't hold every fact, so "missing" isn't always a mistake. Changed or new numbers usually are. Numbers written as words, like "ten", aren't checked.</li>
+      <li>Your last 10 runs are saved to your account and only you can see them. Older runs are deleted automatically.</li>
+      <li>The studio runs on your own Claude account. The first run asks your permission.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const WRITERS = [
+  { id: "linkedin", name: "LinkedIn post", agent: "LinkedIn writer", file: "agents/linkedin-writer.md" },
+  { id: "newsletter", name: "Newsletter", agent: "Newsletter writer", file: "agents/newsletter-writer.md" },
+  { id: "short", name: "Short posts", agent: "Short-post writer", file: "agents/short-post-writer.md" },
+];
+const MAX_ROUNDS = 3;
+const PASS_SCORE = 4;
+const KEEP_RUNS = 10;
+const BLOCKING = new Set(["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"]);
+const BUSY = new Set(["writing", "revising", "noting", "reviewing"]);
+
+const $ = (id) => document.getElementById(id);
+const state = {};
+const active = new Set();
+let sample = null, db = null, uid = null, downloads = null;
+let docs = null;
+let historyOn = false;
+let history = [];
+let currentRun = null;
+let defaultSource = "";
+let running = 0;
+let userEdited = false;
+let saveTimer = null, savePromise = null, saveAgain = false;
+let prevFinal = 0;
+let shownChips = new Set();
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+/* ---------- Motion helpers ---------- */
+function restart(node, cls) {
+  node.classList.remove(cls);
+  void node.offsetWidth; // let the browser notice, so the animation plays again
+  node.classList.add(cls);
+}
+function flash(node) { if (node.textContent) restart(node, "flash"); }
+function watchText(node) {
+  new MutationObserver(() => flash(node)).observe(node, { childList: true, characterData: true, subtree: true });
+}
+function celebrate() {
+  restart(document.body, "celebrate");
+  setTimeout(() => document.body.classList.remove("celebrate"), 1400);
+}
+
+/* ---------- Markdown to safe DOM (headings, lists, quotes, bold, italic, code) ---------- */
+function inline(target, text) {
+  const re = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) target.append(text.slice(last, m.index));
+    const tok = m[0];
+    let node;
+    if (tok.startsWith("**")) node = el("strong", null, tok.slice(2, -2));
+    else if (tok.startsWith("`")) node = el("code", null, tok.slice(1, -1));
+    else node = el("em", null, tok.slice(1, -1));
+    target.append(node);
+    last = m.index + tok.length;
+  }
+  if (last < text.length) target.append(text.slice(last));
+}
+function renderMd(target, md) {
+  target.replaceChildren();
+  let list = null, quote = null, para = [];
+  const flush = () => {
+    if (!para.length) return;
+    const p = el("p");
+    para.forEach((line, i) => { inline(p, line); if (i < para.length - 1) p.append(el("br")); });
+    target.append(p);
+    para = [];
+  };
+  const close = () => { flush(); list = null; quote = null; };
+  for (const raw of md.replace(/\r/g, "").split("\n")) {
+    const line = raw.trimEnd();
+    let m;
+    if (!line.trim()) { close(); continue; }
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { close(); const h = el("h" + Math.min(6, m[1].length + 2)); inline(h, m[2]); target.append(h); continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { close(); target.append(el("hr")); continue; }
+    if ((m = line.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/))) {
+      flush(); quote = null;
+      if (!list) { list = el(/^\s*\d/.test(line) ? "ol" : "ul"); target.append(list); }
+      const li = el("li"); inline(li, m[1]); list.append(li); continue;
+    }
+    if ((m = line.match(/^>\s?(.*)/))) {
+      flush(); list = null;
+      if (!quote) { quote = el("blockquote"); target.append(quote); }
+      const p = el("p"); inline(p, m[1]); quote.append(p); continue;
+    }
+    list = null; quote = null;
+    para.push(line.trim());
+  }
+  flush();
+}
+
+/* ---------- Counting, so the editor doesn't have to guess ---------- */
+function stat(text) {
+  const s = text.trim();
+  return {
+    words: s ? s.split(/\s+/).length : 0,
+    chars: [...s].length,
+    emoji: (s.match(/\p{Extended_Pictographic}/gu) || []).length,
+    hashtags: (s.match(/(^|\s)#[\p{L}\p{N}_]+/gu) || []).length,
+  };
+}
+const fmt = (x) => `${x.words} words, ${x.chars} characters, ${x.emoji} emoji, ${x.hashtags} hashtags`;
+function measure(md) {
+  const sections = [];
+  let cur = { title: "(before the first heading)", lines: [] };
+  for (const line of md.split("\n")) {
+    const m = line.match(/^#{1,4}\s+(.*)/);
+    if (m) { if (cur.lines.join("").trim()) sections.push(cur); cur = { title: m[1].trim(), lines: [] }; }
+    else cur.lines.push(line);
+  }
+  if (cur.lines.join("").trim()) sections.push(cur);
+  let out = "Whole draft: " + fmt(stat(md)) + "\n";
+  for (const s of sections) out += `Section "${s.title}": ${fmt(stat(s.lines.join("\n")))}\n`;
+  const short = md.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && [...l].length <= 120).slice(0, 40);
+  out += "Character counts of short lines (for subject lines, preview text and similar):\n";
+  out += short.map((l) => `- ${[...l].length} chars: ${l}`).join("\n");
+  return out + "\n(Counts include Markdown symbols such as ** and list markers.)";
+}
+
+/* ---------- Facts check: prices, dates, days, times and numbers ---------- */
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH_RE = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+const monthKey = (name) => MONTHS[MONTHS.indexOf(name.slice(0, 3).toLowerCase())];
+const num = (s) => s.replace(/,/g, "").replace(/\.0+$/, "");
+const curr = (c) => { const x = c.toLowerCase(); return x === "₹" || x.startsWith("rs") || x === "inr" ? "₹" : c; };
+const FACT_PATTERNS = [
+  { type: "price", re: /(₹|\brs\.?|\binr|\$|£|€)\s?(\d[\d,]*(?:\.\d+)?)/gi, key: (m) => curr(m[1]) + num(m[2]) },
+  { type: "price", re: /\b(\d[\d,]*(?:\.\d+)?)\s?(rupees\b|rs\b\.?|inr\b)/gi, key: (m) => "₹" + num(m[1]) },
+  { type: "date", re: new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_RE}\\b\\.?`, "gi"), key: (m) => `${+m[1]} ${monthKey(m[2])}` },
+  { type: "date", re: new RegExp(`\\b${MONTH_RE}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`, "gi"), key: (m) => `${+m[2]} ${monthKey(m[1])}` },
+  { type: "date", re: /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g, key: (m) => m[0] },
+  { type: "time", re: /\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\b\.?/gi, key: (m) => `${+m[1]}:${m[2] || "00"} ${m[3].toLowerCase()}m` },
+  { type: "time", re: /\b([01]?\d|2[0-3]):([0-5]\d)\b/g, key: (m) => `${+m[1]}:${m[2]}` },
+  { type: "day", re: /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/gi, key: (m) => m[1].toLowerCase() },
+  { type: "number", re: /\b\d[\d,]*(?:\.\d+)?\b/g, key: (m) => num(m[0]) },
+];
+
+function prepFactText(text, isDraft) {
+  let t = text.replace(/\r/g, "");
+  if (isDraft) {
+    // Leave out the writer's own "Notes" section (placeholders, word counts).
+    const lines = t.split("\n");
+    const cut = lines.findIndex((l) => /^\s*(#{1,6}\s*)?(\*\*|__)?\s*notes\b/i.test(l));
+    if (cut > 0) t = lines.slice(0, cut).join("\n");
+  }
+  t = t.split("\n").map((l) => l.replace(/^\s*\d+[.)]\s+/, "")).join("\n"); // list numbers
+  return t.replace(/#[\p{L}\p{N}_]+/gu, " ").replace(/\[[^\]\n]*\]/g, " "); // hashtags, [placeholders]
+}
+function snippet(t, s, e) {
+  const a = Math.max(0, s - 38), b = Math.min(t.length, e + 38);
+  const x = t.slice(a, b).replace(/\s+/g, " ").trim();
+  return (a > 0 ? "…" : "") + x + (b < t.length ? "…" : "");
+}
+function extractFacts(text, isDraft) {
+  const t = prepFactText(text, isDraft);
+  const used = new Uint8Array(t.length);
+  const out = [];
+  const seen = new Set();
+  for (const p of FACT_PATTERNS) {
+    p.re.lastIndex = 0;
+    let m;
+    while ((m = p.re.exec(t))) {
+      if (!m[0].length) { p.re.lastIndex++; continue; }
+      const s = m.index, e = s + m[0].length;
+      let clash = false;
+      for (let i = s; i < e; i++) if (used[i]) { clash = true; break; }
+      if (clash) continue;
+      used.fill(1, s, e);
+      const key = p.key(m);
+      const id = p.type + "|" + key;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ type: p.type, key, text: m[0].trim().replace(/[.,]$/, ""), context: snippet(t, s, e), pos: s });
+    }
+  }
+  return out.sort((a, b) => a.pos - b.pos);
+}
+let srcFactsCache = { text: null, facts: [] };
+function sourceFacts(text) {
+  if (srcFactsCache.text !== text) srcFactsCache = { text, facts: extractFacts(text, false) };
+  return srcFactsCache.facts;
+}
+function compareFacts(src, draftText) {
+  const d = extractFacts(draftText, true);
+  const ids = (list) => new Set(list.map((f) => f.type + "|" + f.key));
+  const digits = (list) => { const s = new Set(); for (const f of list) for (const n of f.key.match(/\d+(?:\.\d+)?/g) || []) s.add(n); return s; };
+  const dIds = ids(d), sIds = ids(src), dNums = digits(d), sNums = digits(src);
+  const kept = [], missing = [];
+  for (const f of src) (dIds.has(f.type + "|" + f.key) || (f.type === "number" && dNums.has(f.key)) ? kept : missing).push(f);
+  const extra = d.filter((f) => !sIds.has(f.type + "|" + f.key) && !(f.type === "number" && sNums.has(f.key)));
+  const changed = [];
+  for (const type of ["price", "date", "time", "day"]) {
+    const m = missing.filter((f) => f.type === type), x = extra.filter((f) => f.type === type);
+    if (m.length === 1 && x.length === 1) {
+      changed.push({ from: m[0], to: x[0] });
+      missing.splice(missing.indexOf(m[0]), 1);
+      extra.splice(extra.indexOf(x[0]), 1);
+    }
+  }
+  return { kept, missing, extra, changed, total: src.length };
+}
+function factsForEditor(source, draft) {
+  const src = sourceFacts(source);
+  if (!src.length) return "The source has no prices, dates, days, times or numbers.";
+  const c = compareFacts(src, draft);
+  const line = (f) => `${f.text} (${f.type}; "${f.context}")`;
+  let out = `The source has ${c.total} prices, dates, days, times and numbers. The draft keeps ${c.kept.length}.\n`;
+  if (c.changed.length) out += "Possibly changed:\n" + c.changed.map((x) => `- source ${x.from.text} → draft ${x.to.text} ("${x.to.context}")`).join("\n") + "\n";
+  if (c.extra.length) out += "In the draft but not in the source:\n" + c.extra.map((f) => "- " + line(f)).join("\n") + "\n";
+  if (c.missing.length) out += "Left out of the draft:\n" + c.missing.map((f) => "- " + line(f)).join("\n") + "\n";
+  return out + "Leaving a fact out isn't always wrong in a short format. A changed or new number usually is an invented fact.";
+}
+
+/* ---------- Prompts, built from the team's own instruction files ---------- */
+function writerPrompt(w, source) {
+  return `You are one writer in the Crumb & Co content studio. Follow your role instructions and the brand voice skill below exactly.
+
+This setup differs from the files in one way: you cannot read or save files. Where your instructions say to read the brand voice skill or the source file, use the copies below. Where they say to save to a file path, reply instead with only the finished Markdown (including its Notes section), with nothing before or after it.
+
+<role_instructions>
+${docs[w.id]}
+</role_instructions>
+
+<brand_voice_skill>
+${docs.skill}
+</brand_voice_skill>
+
+<source>
+${source}
+</source>`;
+}
+
+function editorPrompt(w, source, draft, round, prev, ownerNotes) {
+  const ownerBlock = ownerNotes && ownerNotes.length
+    ? `\n<owner_notes>\n${ownerNotes.join("\n\n")}\n</owner_notes>\nThe owner of Crumb & Co wrote these notes for the writer. Facts in them are as true as the source, so don't mark them as invented. Where they conflict with your earlier notes, the owner wins. Check that the draft follows them.\n`
+    : "";
+  const prevBlock = prev
+    ? `\n<previous_review round="${prev.round}" score="${prev.score}">
+Must fix:
+${prev.mustFix.map((x, i) => `${i + 1}. ${x}`).join("\n") || "(none)"}
+</previous_review>
+Check specifically that each must-fix from your previous review was resolved, then judge the whole draft fresh, including any new problems the revision introduced.\n`
+    : "";
+  return `You are the editor at the Crumb & Co content studio. Follow your role instructions below exactly: what to check, the 1–5 scoring scale and its rules. Be a genuinely demanding editor: a 4 means you would be happy to publish it as it is.
+
+This setup differs from the files: you cannot read files or run Bash. Use the copies below. The page has measured the draft and checked its facts against the source for you; use those results instead of Bash. Instead of saving a review file, reply with only this JSON object and nothing else:
+{"score": 3, "what_works": ["..."], "must_fix": ["<problem> (quote: \\"...\\") → <what to do instead>"], "optional_polish": ["..."]}
+"score" is a whole number from 1 to 5 on your scale (the page rounds any fraction down). "must_fix" holds at most 5 items, most important first, and is empty when the score is 4 or 5.
+
+<role_instructions>
+${docs.editor}
+</role_instructions>
+
+<brand_voice_skill>
+${docs.skill}
+</brand_voice_skill>
+
+<writer_brief name="${w.agent}">
+${docs[w.id]}
+</writer_brief>
+
+<source>
+${source}
+</source>
+
+<draft name="${w.name}" version="v${round}">
+${draft}
+</draft>
+
+<measured_counts>
+${measure(draft)}
+</measured_counts>
+
+<facts_check>
+${factsForEditor(source, draft)}
+</facts_check>
+${prevBlock}${ownerBlock}`;
+}
+
+function revisionPrompt(r) {
+  return `The editor reviewed your draft (round ${r.round}) and scored it ${r.score}/5, which means REVISE.
+
+Must fix:
+${r.mustFix.map((x, i) => `${i + 1}. ${x}`).join("\n") || "(the editor gave no specific notes; tighten the draft against your brief)"}
+
+Optional polish (use where it helps):
+${r.polish.map((x) => `- ${x}`).join("\n") || "- none"}
+
+Write the next version. Fix every must-fix note, keep what already works, and keep the same brief and rules. Reply with only the complete revised Markdown, including its Notes section, with nothing before or after it.`;
+}
+
+function ownerRevisionPrompt(note, last) {
+  const editorNotes = last && last.mustFix && last.mustFix.length
+    ? `\n\nThe editor's latest must-fix notes (round ${last.round}, scored ${last.score}/5):\n${last.mustFix.map((x, i) => `${i + 1}. ${x}`).join("\n")}`
+    : "";
+  return `The owner of Crumb & Co read your latest draft and the editor's review, and sent you these notes:
+
+<owner_notes>
+${note}
+</owner_notes>
+
+Treat any fact in the owner's notes as true, just like the source. Where the owner's notes and the editor's notes disagree, follow the owner.${editorNotes}
+
+Write the next version. Follow the owner's notes, fix the editor's notes where they don't conflict, keep what already works, and keep the same brief and rules. Reply with only the complete revised Markdown, including its Notes section, with nothing before or after it.`;
+}
+
+function normalizeReview(r, round) {
+  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean) : []);
+  const raw = parseFloat(String(r && r.score).replace(",", "."));
+  if (!(raw >= 1 && raw <= 5)) throw { code: "invalid_json", message: "no score" };
+  const score = Math.floor(raw); // always round DOWN: 3.5 stays 3
+  const out = { round, score, works: arr(r.what_works), mustFix: arr(r.must_fix), polish: arr(r.optional_polish) };
+  if (raw !== score) out.rawScore = raw;
+  return out;
+}
+
+/* ---------- Card state and rendering ---------- */
+function blankCard(source) {
+  return { versions: [], reviews: [], viewing: 0, busy: false, turns: [], ownerNotes: [], source: source || "",
+    status: "idle", statusRound: null, statusScore: null, approvedIndex: null, approvedAt: null, factsOpen: undefined };
+}
+
+function renderCards() {
+  const wrap = $("cards");
+  wrap.replaceChildren();
+  for (const w of WRITERS) {
+    state[w.id] = blankCard("");
+    const card = el("article", "card");
+    card.id = "card-" + w.id;
+    const head = el("div", "card-head");
+    const titles = el("div", "card-titles");
+    titles.append(el("h3", null, w.name), el("p", "meta", `${w.agent}, then the editor`));
+    const pill = el("span", "pill", "Waiting");
+    pill.id = "pill-" + w.id;
+    head.append(titles, pill);
+
+    const tabs = el("div", "tabs");
+    tabs.id = "tabs-" + w.id;
+    tabs.setAttribute("aria-label", "Versions");
+    const draft = el("div", "draft");
+    draft.id = "draft-" + w.id;
+
+    const facts = el("div");
+    facts.id = "facts-" + w.id;
+    facts.hidden = true;
+
+    const foot = el("div", "card-foot");
+    const approve = el("button", "primary small", "Approve");
+    approve.id = "approve-" + w.id;
+    approve.hidden = true;
+    approve.addEventListener("click", () => approveVersion(w));
+    const copy = el("button", "ghost small", "Copy (approve first)");
+    copy.id = "copy-" + w.id;
+    copy.disabled = true;
+    copy.addEventListener("click", () => copyFinal(w));
+    const retry = el("button", "ghost small", "Try again");
+    retry.id = "retry-" + w.id;
+    retry.hidden = true;
+    retry.addEventListener("click", () => retryCard(w));
+    const msg = el("span", "meta");
+    msg.id = "msg-" + w.id;
+    msg.setAttribute("role", "status");
+    watchText(msg);
+    foot.append(approve, copy, retry, msg);
+
+    const notes = el("div", "notes");
+    notes.id = "notes-" + w.id;
+    notes.hidden = true;
+    const noteLabel = el("label", null, "Your decision or notes for the writer");
+    noteLabel.htmlFor = "notes-text-" + w.id;
+    const noteText = el("textarea");
+    noteText.id = "notes-text-" + w.id;
+    noteText.placeholder = "For example: Orders are taken on WhatsApp only. Mention free delivery in Kozhikode.";
+    const noteRow = el("div", "row");
+    const send = el("button", "primary small", "Send to the writer");
+    send.id = "notes-send-" + w.id;
+    send.addEventListener("click", () => sendNotes(w));
+    noteRow.append(send);
+    const hint = el("p", "hint", "The writer makes one more version using your notes and the editor's, then the editor scores it again. Facts you write here count as true. To change the post itself, edit the box at the top and press Run this one again.");
+    notes.append(noteLabel, noteText, noteRow, hint);
+
+    const reviews = el("div", "reviews");
+    reviews.id = "reviews-" + w.id;
+    const steps = el("ol", "steps");
+    steps.id = "steps-" + w.id;
+    steps.setAttribute("aria-label", "Progress");
+    for (const [key, label] of [["write", "Writer"], ["edit", "Editor"], ["you", "You"]]) {
+      const li = el("li");
+      li.dataset.step = key;
+      li.append(el("span", "dot"), el("span", null, label));
+      steps.append(li);
+    }
+    card.append(head, steps, tabs, draft, facts, foot, notes, reviews);
+    wrap.append(card);
+    renderCard(w);
+  }
+}
+
+function setStatus(w, kind, round, score) {
+  const st = state[w.id];
+  st.status = kind;
+  st.statusRound = round ?? null;
+  st.statusScore = score ?? null;
+  renderPill(w);
+}
+
+function renderPill(w) {
+  const st = state[w.id];
+  const r = st.statusRound, s = st.statusScore;
+  let cls = "", text = "Waiting";
+  if (!st.busy && st.approvedIndex != null) {
+    cls = "ok"; text = `Final: v${st.approvedIndex + 1}, approved by you`;
+  } else {
+    const map = {
+      idle: ["", "Waiting"],
+      writing: ["busy", "Writing v1"],
+      revising: ["busy", `Rewriting as v${r}`],
+      noting: ["busy", `Rewriting as v${r} with your notes`],
+      reviewing: ["busy", `Editor scoring v${r}`],
+      ready: ["ready", `Editor ${s}/5: ready for your approval`],
+      stuck: ["warn", `Needs you: ${s}/5`],
+      stopped: ["", "Stopped"],
+      error: ["bad", "Didn't finish"],
+    };
+    [cls, text] = map[st.status] || map.idle;
+  }
+  const pill = $("pill-" + w.id);
+  const changed = pill.textContent !== text;
+  pill.className = "pill " + cls;
+  pill.textContent = text;
+  if (changed) restart(pill, "swap");
+  renderSteps(w);
+}
+
+// Writer → Editor → You, plus the card's colored edge.
+function renderSteps(w) {
+  const st = state[w.id];
+  const final = !st.busy && st.approvedIndex != null;
+  const k = st.status;
+  let s = ["", "", ""];
+  if (final) s = ["done", "done", "done"];
+  else if (["writing", "revising", "noting"].includes(k)) s = ["active", "", ""];
+  else if (k === "reviewing") s = ["done", "active", ""];
+  else if (k === "ready") s = ["done", "done", "active"];
+  else if (k === "stuck") s = ["done", "done", "active warn"];
+  else if (st.versions.length) s = ["done", st.reviews.length ? "done" : "", ""];
+  [...$("steps-" + w.id).children].forEach((li, i) => { li.className = s[i]; });
+  const card = $("card-" + w.id);
+  card.classList.toggle("is-busy", st.busy);
+  card.classList.toggle("is-ready", !final && !st.busy && k === "ready");
+  card.classList.toggle("is-stuck", !final && !st.busy && k === "stuck");
+  card.classList.toggle("is-final", final);
+}
+
+function renderVersions(w) {
+  const st = state[w.id];
+  const tabs = $("tabs-" + w.id);
+  tabs.replaceChildren();
+  st.versions.forEach((_, i) => {
+    const b = el("button", "tab" + (st.newTab && i === st.versions.length - 1 ? " tab-new" : ""), `v${i + 1}`);
+    b.type = "button";
+    b.setAttribute("aria-selected", String(i === st.viewing));
+    const r = st.reviews.find((x) => x.round === i + 1);
+    if (r) b.append(el("span", "sc" + (st.popRound === r.round ? " pop" : ""), `${r.score}/5`));
+    if (st.approvedIndex === i) b.append(el("span", "fin", "final"));
+    b.addEventListener("click", () => { st.viewing = i; renderCard(w); });
+    tabs.append(b);
+  });
+  st.newTab = false;
+  st.popRound = null;
+}
+
+function renderDraft(w) {
+  const st = state[w.id];
+  const box = $("draft-" + w.id);
+  const text = st.versions[st.viewing];
+  if (text) renderMd(box, text);
+  else box.replaceChildren(el("p", "placeholder" + (st.busy ? " thinking" : ""), st.busy ? "Thinking…" : "The draft appears here when you run the studio."));
+  const key = st.viewing + (text ? "" : "-empty");
+  if (box.dataset.key !== key) { box.dataset.key = key; restart(box, "fresh"); }
+  box.classList.toggle("streaming", !!text && st.busy && st.viewing === st.versions.length - 1 && ["writing", "revising", "noting"].includes(st.status));
+}
+
+function renderFacts(w) {
+  const st = state[w.id];
+  const box = $("facts-" + w.id);
+  const text = st.versions[st.viewing];
+  const src = sourceFacts(st.source || currentSource());
+  box.replaceChildren();
+  if (!text || !src.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const c = compareFacts(src, text);
+  const det = el("details", "facts-check");
+  const sum = el("summary");
+  sum.append(el("span", null, `Facts check, v${st.viewing + 1}`), el("span", "meta", `${c.kept.length} of ${c.total} kept`));
+  if (c.changed.length) sum.append(el("span", "fx bad", `${c.changed.length} changed`));
+  if (c.extra.length) sum.append(el("span", "fx warn", `${c.extra.length} not in your post`));
+  if (c.missing.length) sum.append(el("span", "fx", `${c.missing.length} left out`));
+  det.append(sum);
+  const list = el("ul", "fact-list");
+  const row = (tagCls, tag, value, type, context) => {
+    const li = el("li");
+    li.append(el("span", "ftag " + tagCls, tag));
+    const v = el("span", "fval", value);
+    if (type) v.append(el("i", null, type));
+    li.append(v);
+    if (context) li.append(el("span", "fctx", context));
+    list.append(li);
+  };
+  for (const x of c.changed) row("bad", "Changed?", `${x.from.text} → ${x.to.text}`, x.to.type, x.to.context);
+  for (const f of c.extra) row("warn", "Not in post", f.text, f.type, f.context);
+  for (const f of c.missing) row("", "Left out", f.text, f.type, f.context);
+  for (const f of c.kept) row("ok", "Kept", f.text, f.type, "");
+  det.append(list, el("p", "fnote", "Left-out facts are fine if this format can't hold them. Check anything marked Changed or Not in post before you approve."));
+  det.open = st.factsOpen ?? (c.changed.length > 0 || c.extra.length > 0);
+  det.addEventListener("toggle", () => { st.factsOpen = det.open; });
+  box.append(det);
+}
+
+function renderReviews(w) {
+  const st = state[w.id];
+  const box = $("reviews-" + w.id);
+  box.replaceChildren();
+  [...st.reviews].reverse().forEach((r, idx) => {
+    const d = el("details", "review");
+    if (idx === 0) { d.open = true; if (st.popReview) d.classList.add("enter"); }
+    const s = el("summary");
+    s.append(el("span", null, `Editor, round ${r.round}`), el("span", "score", `${r.score}/5`));
+    if (r.rawScore != null) s.append(el("span", "meta", `(${r.rawScore} rounded down)`));
+    s.append(el("span", "meta", r.score >= PASS_SCORE ? "Passed" : "Revise"));
+    if (r.ownerNote) s.append(el("span", "meta", "after your notes"));
+    d.append(s);
+    const body = el("div", "rv");
+    const block = (title, items, ordered) => {
+      if (!items || !items.length) return;
+      body.append(el("h4", null, title));
+      const list = el(ordered ? "ol" : "ul");
+      for (const it of items) list.append(el("li", null, it));
+      body.append(list);
+    };
+    if (r.ownerNote) block("Your notes", [r.ownerNote], false);
+    block("Must fix", r.mustFix, true);
+    block("What works", r.works, false);
+    block("Optional polish", r.polish, false);
+    d.append(body);
+    box.append(d);
+  });
+  st.popReview = false;
+}
+
+function renderControls(w) {
+  const st = state[w.id];
+  const hasText = !!st.versions[st.viewing];
+  const final = st.approvedIndex != null;
+  const ap = $("approve-" + w.id);
+  ap.hidden = st.busy || !hasText;
+  if (final && st.approvedIndex === st.viewing) { ap.textContent = "Final"; ap.disabled = true; }
+  else { ap.textContent = final ? `Approve v${st.viewing + 1} instead` : `Approve v${st.viewing + 1}`; ap.disabled = false; }
+  const cp = $("copy-" + w.id);
+  cp.disabled = !final;
+  cp.textContent = final ? `Copy final draft (v${st.approvedIndex + 1})` : "Copy (approve first)";
+  const rt = $("retry-" + w.id);
+  rt.hidden = st.busy || final || !["stuck", "error", "stopped"].includes(st.status);
+  rt.textContent = st.status === "stuck" ? "Run this one again" : "Try again";
+  $("notes-" + w.id).hidden = st.busy || final || !(st.status === "stuck" || (["error", "stopped"].includes(st.status) && st.reviews.length));
+}
+
+function renderCard(w) {
+  renderPill(w); renderVersions(w); renderDraft(w); renderFacts(w); renderReviews(w); renderControls(w);
+}
+
+/* ---------- Approve, copy, download ---------- */
+function approveVersion(w) {
+  const st = state[w.id];
+  if (st.busy || !st.versions[st.viewing]) return;
+  st.approvedIndex = st.viewing;
+  st.approvedAt = Date.now();
+  const r = st.reviews.find((x) => x.round === st.viewing + 1);
+  $("msg-" + w.id).textContent = r && r.score < PASS_SCORE
+    ? `v${st.viewing + 1} is final, even though the editor scored it ${r.score}/5. Copy is unlocked.`
+    : `v${st.viewing + 1} is final. Copy is unlocked.`;
+  renderCard(w);
+  updateSummary();
+  scheduleSave();
+}
+
+async function copyFinal(w) {
+  const st = state[w.id];
+  if (st.approvedIndex == null) return;
+  const text = st.versions[st.approvedIndex] || "";
+  const msg = $("msg-" + w.id);
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = "Copied the final draft.";
+  } catch {
+    if (st.viewing !== st.approvedIndex) { st.viewing = st.approvedIndex; renderCard(w); }
+    const range = document.createRange();
+    range.selectNodeContents($("draft-" + w.id));
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    msg.textContent = "Selected. Press Ctrl+C or ⌘C to copy.";
+  }
+}
+
+async function downloadApproved() {
+  const finals = WRITERS.filter((w) => state[w.id].approvedIndex != null);
+  if (!finals.length || !downloads) return;
+  const when = new Date((currentRun && currentRun.createdAt) || Date.now());
+  let md = `# Crumb & Co: approved drafts\n\nRun: ${when.toLocaleString()}\nSource: ${(currentRun && currentRun.title) || runTitle(currentSource())}\n`;
+  for (const w of finals) {
+    const st = state[w.id];
+    const i = st.approvedIndex;
+    const r = st.reviews.find((x) => x.round === i + 1);
+    md += `\n---\n\n## ${w.name} (v${i + 1}${r ? `, editor ${r.score}/5` : ""}, approved by you)\n\n${st.versions[i]}\n`;
+  }
+  const pad = (n) => String(n).padStart(2, "0");
+  const filename = `crumb-and-co-approved-${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}.md`;
+  try {
+    await downloads.save({ filename, data: md });
+    $("dl-msg").textContent = "Saved.";
+  } catch (e) {
+    const code = e && e.code;
+    $("dl-msg").textContent = code === "declined" ? "Download cancelled."
+      : code === "rate_limited" ? "A download prompt is already open."
+      : code === "host_unavailable" ? "This app can't save files. Open the page in a browser to download."
+      : "Downloads aren't available here.";
+    if (["unavailable", "not_granted", "capability_disabled", "capability_removed"].includes(code)) $("download").hidden = true;
+  }
+}
+
+/* ---------- The pipeline ---------- */
+function explain(e) {
+  switch (e && e.code) {
+    case "cancelled": return "Stopped.";
+    case "rate_limited": return e.reason === "usage_limit" ? "You've reached your Claude usage limit. Try again later." : "Claude is busy right now. Wait a minute, then press Try again.";
+    case "session_expired": return "Your claude.ai sign-in expired. Sign in again, then press Try again.";
+    case "invalid_json": return "The editor's reply couldn't be read. Press Try again.";
+    case "prompt_too_large": return "The source post is too long. Shorten it, then press Try again.";
+    case "refused": return "Claude declined this request. Change the source post, then try again.";
+    case "empty_completion": return "Claude sent back an empty reply. Press Try again.";
+    default: return "The connection dropped. Press Try again.";
+  }
+}
+
+function showNotice(text) {
+  const n = $("notice");
+  n.textContent = text;
+  n.hidden = false;
+}
+
+// One writer call (streamed) and one editor review, building on the card's conversation so far.
+async function writeAndReview(w, signal, kind) {
+  const st = state[w.id];
+  const round = st.versions.length + 1;
+  setStatus(w, kind, round);
+  st.versions.push("");
+  const vi = st.versions.length - 1;
+  st.viewing = vi;
+  st.newTab = true;
+  renderVersions(w); renderDraft(w); renderFacts(w);
+  const { text } = await sample(st.turns, {
+    signal, cache: false,
+    onText: ({ text }) => { st.versions[vi] = text; if (st.viewing === vi) { renderDraft(w); renderFacts(w); } },
+  });
+  const draft = text.trim();
+  st.versions[vi] = draft;
+  st.turns.push({ role: "assistant", content: draft });
+  renderVersions(w); renderDraft(w); renderFacts(w);
+  scheduleSave();
+
+  setStatus(w, "reviewing", round);
+  const prev = st.reviews[st.reviews.length - 1];
+  const raw = await sample.json(editorPrompt(w, st.source, draft, round, prev, st.ownerNotes), { signal, cache: false });
+  const review = normalizeReview(raw, round);
+  st.reviews.push(review);
+  st.popRound = round;
+  st.popReview = true;
+  renderReviews(w); renderVersions(w);
+  scheduleSave();
+  return review;
+}
+
+// A fresh run of one card: up to MAX_ROUNDS of write, review, revise.
+async function runCard(w, source, signal) {
+  const st = state[w.id];
+  Object.assign(st, blankCard(source), { busy: true, turns: [{ role: "user", content: writerPrompt(w, source) }] });
+  renderCard(w);
+  for (let i = 1; i <= MAX_ROUNDS; i++) {
+    const review = await writeAndReview(w, signal, i === 1 ? "writing" : "revising");
+    if (review.score >= PASS_SCORE) { setStatus(w, "ready", review.round, review.score); return "ready"; }
+    if (i === MAX_ROUNDS) { setStatus(w, "stuck", review.round, review.score); return "stuck"; }
+    st.turns.push({ role: "user", content: revisionPrompt(review) });
+  }
+}
+
+// Rebuild the writer's conversation for a run reopened from Past runs.
+function rebuildTurns(w) {
+  const st = state[w.id];
+  const turns = [{ role: "user", content: writerPrompt(w, st.source) }];
+  st.versions.forEach((v, i) => {
+    if (!v) return;
+    turns.push({ role: "assistant", content: v });
+    if (i < st.versions.length - 1) {
+      const r = st.reviews.find((x) => x.round === i + 1);
+      const next = st.reviews.find((x) => x.round === i + 2);
+      turns.push({ role: "user", content: next && next.ownerNote ? ownerRevisionPrompt(next.ownerNote, r) : r ? revisionPrompt(r) : "Please revise the draft." });
+    }
+  });
+  st.turns = turns;
+}
+
+// One extra round driven by the owner's own notes.
+async function runNotes(w, note, signal) {
+  const st = state[w.id];
+  if (!st.turns.length) rebuildTurns(w);
+  st.ownerNotes.push(note);
+  st.turns.push({ role: "user", content: ownerRevisionPrompt(note, st.reviews[st.reviews.length - 1]) });
+  try {
+    const review = await writeAndReview(w, signal, "noting");
+    review.ownerNote = note;
+    renderReviews(w);
+    if (review.score >= PASS_SCORE) { setStatus(w, "ready", review.round, review.score); return "ready"; }
+    setStatus(w, "stuck", review.round, review.score);
+    return "stuck";
+  } catch (e) {
+    // The writer never answered: forget this note so it can be sent again.
+    if (st.turns[st.turns.length - 1].role === "user") { st.turns.pop(); st.ownerNotes.pop(); }
+    throw e;
+  }
+}
+
+async function runSafe(w, job) {
+  const ctl = new AbortController();
+  active.add(ctl);
+  running++; syncButtons();
+  const st = state[w.id];
+  st.busy = true;
+  $("msg-" + w.id).textContent = "";
+  renderPill(w);
+  renderControls(w);
+  try {
+    const result = await job(ctl.signal);
+    $("msg-" + w.id).textContent = result === "ready"
+      ? "The editor passed this draft. Read it, then press Approve to make it final."
+      : "Not passed yet. Write your decision or notes below, or fix the post at the top and run this one again.";
+    return result;
+  } catch (e) {
+    const last = st.versions.length - 1;
+    if (last >= 0) {
+      if (e && e.code !== "refused" && e.text && !st.versions[last]) st.versions[last] = e.text;
+      if (!st.versions[last] || (e && e.code === "refused")) { st.versions.pop(); st.viewing = Math.max(0, st.versions.length - 1); }
+    }
+    if (st.turns.length > 1 && st.turns[st.turns.length - 1].role === "user") st.turns.pop();
+    if (e && BLOCKING.has(e.code)) {
+      showNotice("This page isn't allowed to use Claude here, so the studio can't run. Reload the page to be asked again.");
+      sample = null;
+      setStatus(w, "stopped");
+      return "blocked";
+    }
+    setStatus(w, e && e.code === "cancelled" ? "stopped" : "error");
+    $("msg-" + w.id).textContent = explain(e);
+    return "failed";
+  } finally {
+    st.busy = false;
+    active.delete(ctl);
+    running--;
+    renderCard(w);
+    syncButtons();
+    updateSummary();
+    scheduleSave();
+  }
+}
+
+function syncButtons() {
+  const busy = running > 0;
+  $("run").classList.toggle("is-running", busy);
+  $("run").textContent = busy ? "Studio running" : "Run the studio";
+  document.body.classList.toggle("studio-running", busy);
+  $("run").disabled = busy || !sample || !docs;
+  $("stop").hidden = !busy;
+  $("reset-src").disabled = busy;
+  $("source").readOnly = busy;
+  for (const w of WRITERS) $("notes-send-" + w.id).disabled = !sample;
+  renderHistory();
+}
+
+function updateSummary() {
+  const fin = WRITERS.filter((w) => state[w.id].approvedIndex != null).length;
+  $("download").disabled = fin === 0;
+  if (fin === WRITERS.length && prevFinal < WRITERS.length) celebrate();
+  prevFinal = fin;
+  if (running) { $("cards-summary").textContent = ""; return; }
+  if (!WRITERS.some((w) => state[w.id].versions.length)) { $("cards-summary").textContent = ""; return; }
+  const ready = WRITERS.filter((w) => state[w.id].approvedIndex == null && state[w.id].status === "ready").length;
+  const stuck = WRITERS.filter((w) => state[w.id].approvedIndex == null && ["stuck", "error", "stopped"].includes(state[w.id].status)).length;
+  const parts = [`${fin} of 3 final`];
+  if (ready) parts.push(`${ready} waiting for your approval`);
+  if (stuck) parts.push(`${stuck} need${stuck === 1 ? "s" : ""} you`);
+  $("cards-summary").textContent = parts.join(" · ");
+  if (sample) $("run-status").textContent = fin === 3 ? "All 3 drafts are final." : "";
+}
+
+function currentSource() {
+  return $("source").value.trim();
+}
+
+function runTitle(source) {
+  const lines = source.split("\n").map((l) => l.trim()).filter(Boolean);
+  const h = lines.find((l) => /^#\s+/.test(l));
+  const t = (h ? h.replace(/^#+\s+/, "") : lines[0] || "Untitled post").replace(/[*_`]/g, "");
+  return t.length > 70 ? t.slice(0, 69) + "…" : t;
+}
+
+async function runAll() {
+  const source = currentSource();
+  if (!source) { $("run-status").textContent = "Paste a post into the box first."; return; }
+  await flushPendingSave();
+  currentRun = { id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), createdAt: Date.now(), title: runTitle(source), source };
+  history.unshift(currentRun);
+  pruneHistory();
+  for (const w of WRITERS) { Object.assign(state[w.id], blankCard(source)); $("notes-text-" + w.id).value = ""; renderCard(w); }
+  $("dl-msg").textContent = "";
+  $("run-status").textContent = "The studio is working. Drafts appear below as they're written.";
+  const results = await Promise.all(WRITERS.map((w) => runSafe(w, (signal) => runCard(w, source, signal))));
+  if (results.includes("blocked")) $("run-status").textContent = "";
+}
+
+async function retryCard(w) {
+  const source = currentSource();
+  if (!source) { $("msg-" + w.id).textContent = "Paste a post into the box first."; return; }
+  if (!currentRun) {
+    currentRun = { id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), createdAt: Date.now(), title: runTitle(source), source };
+    history.unshift(currentRun);
+    pruneHistory();
+  } else {
+    currentRun.source = source;
+    currentRun.title = runTitle(source);
+  }
+  $("notes-text-" + w.id).value = "";
+  await runSafe(w, (signal) => runCard(w, source, signal));
+}
+
+async function sendNotes(w) {
+  const box = $("notes-text-" + w.id);
+  const note = box.value.trim();
+  if (!note) { $("msg-" + w.id).textContent = "Write your decision or notes first."; return; }
+  if (!sample) return;
+  const result = await runSafe(w, (signal) => runNotes(w, note, signal));
+  if (result === "ready" || result === "stuck") box.value = "";
+}
+
+/* ---------- Past runs: the last 10, private to the viewer ---------- */
+const runsCol = () => db.collection("data/users/" + uid);
+
+function setHistoryMsg(text) {
+  const m = $("history-msg");
+  m.textContent = text;
+  m.hidden = !text;
+}
+
+function cardsBody() {
+  const cards = {};
+  for (const w of WRITERS) {
+    const st = state[w.id];
+    cards[w.id] = {
+      source: st.source || "",
+      versions: st.versions.slice(),
+      reviews: st.reviews.map((r) => JSON.parse(JSON.stringify(r))),
+      ownerNotes: st.ownerNotes.slice(),
+      approvedIndex: st.approvedIndex,
+      approvedAt: st.approvedAt,
+      status: BUSY.has(st.status) ? "stopped" : st.status,
+      statusRound: st.statusRound,
+      statusScore: st.statusScore,
+    };
+  }
+  return cards;
+}
+
+function scheduleSave() {
+  if (!currentRun) return;
+  currentRun.cards = cardsBody();
+  renderHistory();
+  if (!historyOn) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; flushSave(); }, 700);
+}
+
+function flushSave() {
+  if (savePromise) { saveAgain = true; return savePromise; }
+  savePromise = (async () => {
+    try {
+      do {
+        saveAgain = false;
+        const run = currentRun;
+        if (!run) break;
+        run.cards = cardsBody();
+        await runsCol().doc(run.id).set({ createdAt: run.createdAt, updatedAt: Date.now(), title: run.title, source: run.source, cards: run.cards });
+      } while (saveAgain);
+      setHistoryMsg("");
+    } catch (e) {
+      setHistoryMsg(e && e.code === "quota_exceeded"
+        ? "Your saved runs are full, so this run wasn't saved."
+        : "This run couldn't be saved just now. Your work is still on the page, and the next change will try again.");
+    } finally {
+      savePromise = null;
+    }
+  })();
+  return savePromise;
+}
+
+async function flushPendingSave() {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await flushSave(); }
+  else if (savePromise) await savePromise;
+}
+
+async function pruneHistory() {
+  const extra = history.slice(KEEP_RUNS);
+  history = history.slice(0, KEEP_RUNS);
+  renderHistory();
+  if (!historyOn) return;
+  for (const r of extra) { try { await runsCol().doc(r.id).delete(); } catch {} }
+}
+
+function runSummary(run) {
+  const cards = run === currentRun ? cardsBody() : run.cards || {};
+  const fin = WRITERS.filter((w) => cards[w.id] && Number.isInteger(cards[w.id].approvedIndex)).length;
+  return `${fin} of 3 approved by you`;
+}
+
+function renderHistory() {
+  const list = $("history-list");
+  list.replaceChildren();
+  if (!history.length) {
+    list.append(el("p", "meta", historyOn ? "Your runs will appear here once you run the studio." : "Past runs can only be saved when this page is open on claude.ai and you're signed in."));
+    return;
+  }
+  for (const run of history) {
+    const row = el("div", "hrow" + (run === currentRun ? " current" : ""));
+    const info = el("div", "hinfo");
+    const when = new Date(run.createdAt || Date.now()).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    info.append(el("span", "htitle", run.title || "Untitled post"), el("span", "meta", `${when} · ${runSummary(run)}`));
+    const b = el("button", "ghost small", run === currentRun ? "Showing" : "Open");
+    b.disabled = run === currentRun || running > 0;
+    b.addEventListener("click", () => openRun(run));
+    row.append(info, b);
+    list.append(row);
+  }
+}
+
+async function openRun(run) {
+  if (running) return;
+  await flushPendingSave();
+  currentRun = run;
+  $("source").value = run.source || "";
+  for (const w of WRITERS) {
+    const c = (run.cards || {})[w.id] || {};
+    const st = state[w.id];
+    const versions = Array.isArray(c.versions) ? c.versions.map(String) : [];
+    let status = c.status === "approved" ? "ready" : c.status;
+    if (!status || BUSY.has(status)) status = versions.length ? "stopped" : "idle";
+    Object.assign(st, blankCard(c.source || run.source || ""), {
+      versions,
+      reviews: Array.isArray(c.reviews) ? c.reviews : [],
+      ownerNotes: Array.isArray(c.ownerNotes) ? c.ownerNotes : [],
+      approvedIndex: Number.isInteger(c.approvedIndex) && c.approvedIndex < versions.length ? c.approvedIndex : null,
+      approvedAt: c.approvedAt || null,
+      status, statusRound: c.statusRound ?? null, statusScore: c.statusScore ?? null,
+    });
+    st.viewing = st.approvedIndex ?? Math.max(0, versions.length - 1);
+    $("msg-" + w.id).textContent = "";
+    $("notes-text-" + w.id).value = "";
+    renderCard(w);
+  }
+  $("dl-msg").textContent = "";
+  updateCount();
+  renderSourceFacts();
+  prevFinal = WRITERS.filter((w) => state[w.id].approvedIndex != null).length; // reopening isn't a celebration
+  updateSummary();
+  renderHistory();
+}
+
+async function loadHistory() {
+  setHistoryMsg("Loading your past runs…");
+  const timer = setTimeout(() => setHistoryMsg("Your past runs can't be reached yet. They'll appear once the connection is back."), 10000);
+  try {
+    const snap = await runsCol().orderBy("createdAt", "desc").limit(50).get();
+    clearTimeout(timer);
+    setHistoryMsg("");
+    const loaded = snap.docs.filter((d) => d.exists).map((d) => Object.assign(JSON.parse(JSON.stringify(d.data())), { id: d.id }));
+    history = [...history.filter((r) => !loaded.some((x) => x.id === r.id)), ...loaded].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    pruneHistory();
+    if (history.length && !userEdited && !running && !currentRun) openRun(history[0]);
+  } catch {
+    clearTimeout(timer);
+    setHistoryMsg("Your past runs couldn't be loaded.");
+  }
+  renderHistory();
+}
+
+/* ---------- Source box ---------- */
+function updateCount() {
+  const s = stat($("source").value);
+  $("src-count").textContent = s.words ? `${s.words} words` : "";
+}
+
+function renderSourceFacts() {
+  const box = $("src-facts");
+  box.replaceChildren();
+  const text = currentSource();
+  if (!text) return;
+  const facts = sourceFacts(text);
+  if (!facts.length) { box.append(el("span", "lbl", "No prices, dates, days, times or numbers found in your post.")); return; }
+  box.append(el("span", "lbl", `Facts in your post (${facts.length}):`));
+  let n = 0;
+  const ids = new Set();
+  for (const f of facts) {
+    const id = f.type + "|" + f.key;
+    ids.add(id);
+    const chip = el("span", "fchip", f.text);
+    chip.title = f.context;
+    chip.append(el("i", null, f.type));
+    if (!shownChips.has(id)) { chip.classList.add("new"); chip.style.setProperty("--i", String(Math.min(n++, 12))); }
+    box.append(chip);
+  }
+  shownChips = ids;
+}
+
+let factsTimer = null;
+$("source").addEventListener("input", () => {
+  userEdited = true;
+  updateCount();
+  clearTimeout(factsTimer);
+  factsTimer = setTimeout(renderSourceFacts, 250);
+});
+$("run").addEventListener("click", runAll);
+$("stop").addEventListener("click", () => { for (const c of active) c.abort(); });
+$("reset-src").addEventListener("click", () => { if (defaultSource) { $("source").value = defaultSource; userEdited = true; updateCount(); renderSourceFacts(); } });
+$("download").addEventListener("click", downloadApproved);
+
+/* ---------- Start-up ---------- */
+function stripFrontmatter(t) {
+  return t.replace(/\r/g, "").replace(/^---\n[\s\S]*?\n---\n?/, "").trim();
+}
+async function loadDocs() {
+  const paths = { skill: "skill/SKILL.md", editor: "agents/editor.md" };
+  for (const w of WRITERS) paths[w.id] = w.file;
+  const out = {};
+  await Promise.all(Object.entries(paths).map(async ([key, path]) => {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(path);
+    out[key] = stripFrontmatter(await r.text());
+  }));
+  return out;
+}
+
+(async () => {
+  renderCards();
+  renderHistory();
+  for (const id of ["dl-msg", "cards-summary", "run-status"]) watchText($(id));
+  try {
+    const r = await fetch("input.md");
+    if (r.ok) { defaultSource = (await r.text()).trim(); if (!$("source").value) $("source").value = defaultSource; }
+  } catch {}
+  if (!defaultSource) $("reset-src").hidden = true;
+  updateCount();
+  renderSourceFacts();
+
+  try { docs = await loadDocs(); }
+  catch { $("run-status").textContent = ""; showNotice("The team's instruction files didn't load, so the studio can't run. Reload the page to try again."); return; }
+
+  const claudeApi = window.claude && typeof window.claude.use === "function" ? window.claude : null;
+  if (!claudeApi) {
+    $("run-status").textContent = "";
+    showNotice("The writers run on Claude, which only works when this page is open on claude.ai. Open the page there to run the studio.");
+    return;
+  }
+  let userApi = null;
+  [sample, db, downloads, userApi] = await Promise.all([
+    claudeApi.use("sample"), claudeApi.use("db"), claudeApi.use("downloads"), claudeApi.use("user"),
+  ]);
+  uid = userApi ? await userApi.id() : null;
+  historyOn = !!(db && uid);
+  $("download").hidden = !downloads;
+  if (!sample) {
+    $("run-status").textContent = "";
+    showNotice("The writers run on Claude, which isn't available in this view. Open the page on claude.ai to run the studio.");
+  } else {
+    $("run-status").textContent = "Ready. Press Run the studio.";
+  }
+  syncButtons();
+  if (historyOn) await loadHistory();
+  else renderHistory();
+  updateSummary();
+})();
+</script>
